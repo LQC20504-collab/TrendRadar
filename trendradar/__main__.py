@@ -1231,7 +1231,13 @@ class NewsAnalyzer:
                 print("[RSS] 增量模式：没有新增 RSS 条目")
                 return None, None, raw_rss_items, rss_new_urls
 
-            rss_stats, total = count_rss_frequency(
+            # 挑自上游 v6.12.0 修复：统计总数在关键词匹配前确定，避免匹配为空提前返回时分母停留为 0
+            # 本地差异：需先按 exclude_feed_ids 过滤，与 analyzer 的 total 语义保持一致
+            self._rss_total_count = len(
+                [i for i in new_items_list if i.get("feed_id", "") not in exclude_feed_ids]
+                if exclude_feed_ids else new_items_list
+            )
+            rss_stats, _ = count_rss_frequency(
                 rss_items=new_items_list,
                 word_groups=word_groups,
                 filter_words=filter_words,
@@ -1256,7 +1262,13 @@ class NewsAnalyzer:
                 print("[RSS] 当前榜单模式：没有 RSS 数据")
                 return None, None, None, rss_new_urls
 
-            rss_stats, total = count_rss_frequency(
+            # 挑自上游 v6.12.0 修复：统计总数在关键词匹配前确定，避免匹配为空提前返回时分母停留为 0
+            # 本地差异：需先按 exclude_feed_ids 过滤，与 analyzer 的 total 语义保持一致
+            self._rss_total_count = len(
+                [i for i in raw_rss_items if i.get("feed_id", "") not in exclude_feed_ids]
+                if exclude_feed_ids else raw_rss_items
+            )
+            rss_stats, _ = count_rss_frequency(
                 rss_items=raw_rss_items,
                 word_groups=word_groups,
                 filter_words=filter_words,
@@ -1297,7 +1309,13 @@ class NewsAnalyzer:
                 print("[RSS] 当日汇总模式：没有 RSS 数据")
                 return None, None, None, rss_new_urls
 
-            rss_stats, total = count_rss_frequency(
+            # 挑自上游 v6.12.0 修复：统计总数在关键词匹配前确定，避免匹配为空提前返回时分母停留为 0
+            # 本地差异：需先按 exclude_feed_ids 过滤，与 analyzer 的 total 语义保持一致
+            self._rss_total_count = len(
+                [i for i in raw_rss_items if i.get("feed_id", "") not in exclude_feed_ids]
+                if exclude_feed_ids else raw_rss_items
+            )
+            rss_stats, _ = count_rss_frequency(
                 rss_items=raw_rss_items,
                 word_groups=word_groups,
                 filter_words=filter_words,
@@ -1331,7 +1349,6 @@ class NewsAnalyzer:
                     quiet=True,
                 )
 
-        self._rss_total_count = total
         return rss_stats, rss_new_stats, raw_rss_items, rss_new_urls
 
     def _convert_rss_items_to_list(self, items_dict: Dict, id_to_name: Dict) -> List[Dict]:
